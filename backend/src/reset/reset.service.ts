@@ -15,7 +15,7 @@ const CHECK_INTERVAL_MS = 20_000;
 
 /**
  * The app is a public demo, so nothing is kept for long. Resets follow the clock:
- * - every 15 minutes: added admins and super-admins are deleted, admin@unitbv.ro is restored;
+ * - every 15 minutes: added admins and super-admins are deleted, admin@admin.ro is restored;
  * - every hour: every student, document and sign-in code is deleted.
  *
  * There is no timer: every request (and startup) checks whether a reset time has passed since the

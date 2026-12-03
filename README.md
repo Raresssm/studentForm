@@ -34,7 +34,7 @@ npm run dev
 
 Open http://localhost:5173.
 
-Admin: choose "Cont de administrator", then `admin@unitbv.ro` with password `admin`.
+Admin: choose "Cont de administrator", then `admin@admin.ro` with password `admin`.
 
 ## Structure
 

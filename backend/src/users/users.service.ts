@@ -31,12 +31,14 @@ export class UsersService {
     private readonly mail: MailService,
     config: ConfigService,
   ) {
-    this.defaultEmail = config.get<string>('SUPERADMIN_EMAIL', 'admin@unitbv.ro').trim().toLowerCase();
+    this.defaultEmail = config.get<string>('SUPERADMIN_EMAIL', 'admin@admin.ro').trim().toLowerCase();
     this.defaultPassword = config.get<string>('SUPERADMIN_PASSWORD', 'admin');
   }
 
   /** Creates the default super-admin, or brings it back to active, super-admin, original password. */
   async restoreDefaultSuperadmin() {
+    // Remove a built-in account left under an older default address.
+    await this.users.delete({ builtIn: true, email: Not(this.defaultEmail) });
     const existing = await this.users.findOneBy({ email: this.defaultEmail });
     const passwordHash = await bcrypt.hash(this.defaultPassword, 12);
     if (!existing) {

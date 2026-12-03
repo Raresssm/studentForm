@@ -70,7 +70,7 @@ Total time: about 30 minutes.
    | `JWT_SECRET` | a long random string; make one with `openssl rand -hex 32` in a terminal |
    | `BREVO_API_KEY` | the Brevo key from step 3 |
    | `MAIL_FROM` | `Declaratii Studenti <nu.sunt.spam.jur@gmail.com>` (the address you verified in Brevo) |
-   | `SUPERADMIN_EMAIL` | `admin@unitbv.ro` |
+   | `SUPERADMIN_EMAIL` | `admin@admin.ro` |
    | `SUPERADMIN_PASSWORD` | `admin` (or something else) |
    | `STUDENT_EMAIL_DOMAIN` | `student.unitbv.ro` |
 
@@ -84,7 +84,7 @@ Total time: about 30 minutes.
 
 Open your Vercel address:
 
-1. **Admin:** click *Cont de administrator*, type `admin@unitbv.ro`, password `admin`. You should land on *Documente*.
+1. **Admin:** click *Cont de administrator*, type `admin@admin.ro`, password `admin`. You should land on *Documente*.
 2. **Student:** sign out, type your student email before `@student.unitbv.ro`, click *Trimite codul*. The code should arrive within a minute (check Spam the first time and mark it *Not spam*). Fill in the form, sign, download the PDF.
 3. **Admin again:** the signed document appears in *Documente*.
 
