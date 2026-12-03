@@ -58,6 +58,11 @@ export class UsersService {
     });
   }
 
+  /** Creates the default super-admin if it doesn't exist yet (e.g. after changing SUPERADMIN_EMAIL). */
+  async ensureDefaultSuperadmin() {
+    if (!(await this.users.existsBy({ email: this.defaultEmail }))) await this.restoreDefaultSuperadmin();
+  }
+
   isDefault(email: string) {
     return email === this.defaultEmail;
   }

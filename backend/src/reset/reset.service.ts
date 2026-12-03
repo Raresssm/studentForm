@@ -37,6 +37,7 @@ export class ResetService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap() {
     await this.check(true);
+    await this.users.ensureDefaultSuperadmin();
   }
 
   /** Runs any reset that is due. Cheap when none is: at most one look every CHECK_INTERVAL_MS. */
