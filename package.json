@@ -1,0 +1,6 @@
+{
+  "name": "student-form",
+  "private": true,
+  "type": "module",
+  "description": "Vercel project root: builds backend/ and frontend/, serves the API from api/index.js"
+}
