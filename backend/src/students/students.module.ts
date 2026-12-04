@@ -6,7 +6,6 @@ import { StudentsController } from './students.controller.js';
 import { StudentsService } from './students.service.js';
 
 @Module({
-  // AuthModule provides what RolesGuard injects.
   imports: [TypeOrmModule.forFeature([Student]), AuthModule],
   controllers: [StudentsController],
   providers: [StudentsService],

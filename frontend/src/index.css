@@ -556,7 +556,6 @@ textarea:focus {
   overflow-wrap: anywhere;
 }
 
-
 /* Admin */
 .admin-heading {
   display: flex;
@@ -841,14 +840,12 @@ select:disabled {
   color: var(--muted);
 }
 
-/* Switch between student and administrator sign-in */
 .signin-switch {
   justify-self: center;
   color: var(--primary);
   font-size: 0.88rem;
 }
 
-/* Users page extras */
 .btn-danger {
   background: var(--surface);
   border-color: #f0c2bd;

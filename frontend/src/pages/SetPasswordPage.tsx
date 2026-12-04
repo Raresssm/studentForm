@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 
-/** Opened from an invitation or password-reset email: choose a password, then go to the admin panel. */
 export default function SetPasswordPage() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''

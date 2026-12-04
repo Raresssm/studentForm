@@ -1,6 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
-/** One verification code sent to a student email address. */
 @Entity('email_verifications')
 export class EmailVerification {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +16,6 @@ export class EmailVerification {
   @Column({ type: 'timestamptz' })
   expiresAt: Date;
 
-  /** Wrong guesses so far; the code stops working after MAX_ATTEMPTS. */
   @Column({ type: 'int', default: 0 })
   attempts: number;
 

@@ -24,7 +24,6 @@ import { StudentsModule } from './students/students.module.js';
           // Small pool: on Vercel every running function instance opens its own connections.
           extra: { max: Number(config.get('DB_POOL_MAX', 5)) },
         };
-        // Hosted databases (Neon) give one connection string and require SSL.
         const url = config.get<string>('DATABASE_URL');
         if (url) return { ...common, url, ssl: true };
         return {

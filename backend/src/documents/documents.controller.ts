@@ -1,3 +1,4 @@
+import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -19,6 +20,7 @@ import { SignDocumentDto } from './dto/sign-document.dto.js';
 import { DocumentsService } from './documents.service.js';
 import { MAX_SIGNATURE_BYTES } from './signature-image.js';
 
+@ApiTags('documents')
 @Controller('documents')
 export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
@@ -51,6 +53,17 @@ export class DocumentsController {
   @UseGuards(RolesGuard)
   @Roles('student')
   @UseInterceptors(FileInterceptor('signature', { limits: { fileSize: MAX_SIGNATURE_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['signature'],
+      properties: {
+        signature: { type: 'string', format: 'binary', description: 'PNG or JPEG, at most 2 MB' },
+        source: { type: 'string', enum: ['upload', 'drawn'] },
+      },
+    },
+  })
   sign(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File | undefined,

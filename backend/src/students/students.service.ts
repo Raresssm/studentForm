@@ -8,7 +8,6 @@ import { Student } from './student.entity.js';
 export class StudentsService {
   constructor(@InjectRepository(Student) private readonly students: Repository<Student>) {}
 
-  /** Saves the form. `email` is the address proven by the verification token. */
   create(dto: CreateStudentDto, email: string): Promise<Student> {
     return this.students.save(
       this.students.create({ ...dto, email, notes: dto.notes ? dto.notes : null }),

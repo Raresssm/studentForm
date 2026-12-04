@@ -7,7 +7,6 @@ const ROLE_LABELS: Record<StaffRole, string> = {
   owner: 'Owner',
 }
 
-/** Staff account management: add, change role, deactivate, delete. Owners only. */
 export default function AdminUsersPage() {
   const { session, logout } = useAuth()
   const token = session?.token ?? ''
@@ -19,7 +18,6 @@ export default function AdminUsersPage() {
   const [adding, setAdding] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
 
-  /** Shows the server's message; a 401 means the session ended, so sign out. */
   const fail = useCallback(
     (err: unknown, fallback: string) => {
       if (err instanceof ApiError && err.status === 401) return logout()

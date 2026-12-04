@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { ConfirmCodeDto } from './dto/confirm-code.dto.js';
@@ -6,11 +7,12 @@ import { PasswordTokenDto, SetPasswordDto } from './dto/password-token.dto.js';
 import { RequestCodeDto } from './dto/request-code.dto.js';
 import { StaffLoginDto } from './dto/staff-login.dto.js';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  /** The student email domain. */
+  /** Public settings: the student email domain and the demo reset intervals. */
   @Get('config')
   config() {
     return this.authService.publicConfig();

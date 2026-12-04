@@ -22,7 +22,6 @@ const PASSWORD_MAX_FAILURES = 5;
 const PASSWORD_LOCK_MINUTES = 15;
 const INVITE_LINK_HOURS = 24;
 const RESET_LINK_HOURS = 1;
-/** A new reset email is sent at most once a minute per account. */
 const RESET_EMAIL_COOLDOWN_MS = 60_000;
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -44,7 +43,6 @@ export class UsersService {
     this.appUrl = config.get<string>('FRONTEND_URL', 'http://localhost:5173').replace(/\/$/, '');
   }
 
-  /** Creates the default owner, or brings it back to active, owner, original password. */
   async restoreDefaultOwner() {
     // Remove a built-in account left under an older default address.
     await this.users.delete({ builtIn: true, email: Not(this.defaultEmail) });
@@ -67,7 +65,6 @@ export class UsersService {
     });
   }
 
-  /** Creates the default owner if it is missing or has another role (e.g. after changing SUPERADMIN_EMAIL). */
   async ensureDefaultOwner() {
     if (!(await this.users.existsBy({ email: this.defaultEmail, role: 'owner' }))) await this.restoreDefaultOwner();
   }
@@ -120,8 +117,6 @@ export class UsersService {
     }
   }
 
-  // ---------- Password links (invitation and recovery) ----------
-
   /** Emails a "forgot password" link. Silent when the address has no account, so it can't be probed. */
   async requestPasswordReset(email: string) {
     const user = await this.users.findOne({
@@ -137,7 +132,6 @@ export class UsersService {
     await this.mail.sendPasswordReset(user.email, link);
   }
 
-  /** The account a valid, unexpired password link belongs to, or null. */
   async findByPasswordToken(token: string) {
     const user = await this.users.findOne({
       where: { passwordTokenHash: hashToken(token), active: true },
@@ -147,7 +141,6 @@ export class UsersService {
     return user;
   }
 
-  /** Sets the password through a link; the link then stops working. */
   async setPasswordWithToken(token: string, password: string) {
     const user = await this.findByPasswordToken(token);
     if (!user) throw new BadRequestException('Linkul nu mai este valabil. Cere unul nou.');
@@ -161,7 +154,6 @@ export class UsersService {
     return user;
   }
 
-  /** Stores a new one-time token (only its hash) and returns the link that carries it. */
   private async issuePasswordLink(userId: string, hours: number) {
     const token = randomBytes(32).toString('hex');
     await this.users.update(userId, {
@@ -170,8 +162,6 @@ export class UsersService {
     });
     return `${this.appUrl}/parola?token=${token}`;
   }
-
-  // ---------- Account management (owners) ----------
 
   async list() {
     const users = await this.users.find({
@@ -191,7 +181,6 @@ export class UsersService {
     return users.map((user) => this.toView(user));
   }
 
-  /** Adds an account and emails an invitation with a link to set the password. */
   async create(dto: CreateUserDto, actorEmail: string) {
     if (await this.users.existsBy({ email: dto.email })) {
       throw new ConflictException('Exista deja un utilizator cu aceasta adresa.');
@@ -204,7 +193,6 @@ export class UsersService {
     return this.toView(user);
   }
 
-  /** Sends a fresh invitation link, e.g. when the first one expired. */
   async resendInvite(id: string, actorEmail: string) {
     const user = await this.findOrThrow(id);
     if (user.builtIn) throw new BadRequestException('Contul implicit nu primeste invitatii.');
@@ -237,7 +225,6 @@ export class UsersService {
     return { id };
   }
 
-  /** Deletes every account an owner added (the default owner stays). */
   async deleteAddedAccounts() {
     const result = await this.users.delete({ builtIn: false });
     return result.affected ?? 0;

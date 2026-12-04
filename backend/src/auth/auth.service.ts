@@ -26,10 +26,6 @@ const MAX_ATTEMPTS = 5;
 const STUDENT_SESSION_HOURS = 1;
 const STAFF_SESSION_HOURS = 8;
 
-/**
- * Sign-in. Students (@student.unitbv.ro) get an emailed 6-digit code. Staff sign in with email and
- * password; they set it through the link in their invitation and can reset it by email.
- */
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -47,7 +43,6 @@ export class AuthService {
     this.secret = config.getOrThrow<string>('JWT_SECRET');
   }
 
-  /** What the sign-in page needs to know. Public: it reveals nothing that isn't on screen anyway. */
   publicConfig() {
     return {
       studentDomain: this.studentDomain,
@@ -56,7 +51,6 @@ export class AuthService {
     };
   }
 
-  /** Emails a 6-digit sign-in code to a student address. */
   async requestCode(email: string) {
     this.assertStudentEmail(email);
 
@@ -79,7 +73,6 @@ export class AuthService {
       );
     }
 
-    // randomInt uses a cryptographically secure source; padStart keeps leading zeros.
     const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
     const record = await this.codes.save(
       this.codes.create({
@@ -101,7 +94,6 @@ export class AuthService {
     return { email, expiresAt: record.expiresAt, resendAfterSeconds: RESEND_COOLDOWN_SECONDS };
   }
 
-  /** Checks a code and, if it matches, returns a student session. */
   async confirmCode(email: string, code: string) {
     this.assertStudentEmail(email);
     const latest = await this.codes.findOne({ where: { email }, order: { createdAt: 'DESC' } });
@@ -132,7 +124,6 @@ export class AuthService {
     return this.studentSession(email);
   }
 
-  /** Staff sign-in with email and password. */
   async staffLogin(email: string, password: string) {
     const { user, lockedMinutes } = await this.users.verifyPassword(email, password);
     if (lockedMinutes) {
@@ -155,14 +146,12 @@ export class AuthService {
     return { ok: true };
   }
 
-  /** Which account a password link is for, so the page can show it. */
   async checkPasswordToken(token: string) {
     const user = await this.users.findByPasswordToken(token);
     if (!user) throw new BadRequestException('Linkul nu mai este valabil. Cere unul nou.');
     return { email: user.email };
   }
 
-  /** Sets the password from an invitation or reset link, and signs the person in. */
   async setPassword(token: string, password: string) {
     const user = await this.users.setPasswordWithToken(token, password);
     return this.staffSession(user);
@@ -182,7 +171,7 @@ export class AuthService {
     return { ...claims, token, expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000) };
   }
 
-  /** Codes are for students only. The answer is the same for every other address, staff included. */
+  /** Same answer for every non-student address, so staff addresses cannot be detected. */
   private assertStudentEmail(email: string) {
     if (!this.isStudentEmail(email)) {
       throw new BadRequestException(`Foloseste adresa ta @${this.studentDomain}.`);

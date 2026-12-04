@@ -51,7 +51,7 @@ npm install
 npm run dev                   # app on http://localhost:5173
 ```
 
-The database schema is created automatically on first start.
+The database schema is created automatically on first start. API documentation (Swagger) is available locally at http://localhost:4000/api/docs.
 
 Default owner account: open http://localhost:5173/admin and sign in with `admin@admin.ro` / `admin`.
 

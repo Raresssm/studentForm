@@ -34,7 +34,6 @@ export class MailService {
       this.transporter = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
     }
     this.from = config.get<string>('MAIL_FROM') ?? config.get<string>('SMTP_USER') ?? '';
-    // "Name <address>" or just "address".
     const match = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(this.from);
     this.sender = match ? { name: match[1] || undefined, email: match[2] } : { email: this.from };
     if (!this.sender.email) throw new Error('Set MAIL_FROM to the sender address');

@@ -25,7 +25,6 @@ export interface StudentInput {
 
 export type Role = 'student' | 'admin' | 'owner'
 
-/** A signed-in person, from /auth/confirm-code. */
 export interface Session {
   email: string
   role: Role
@@ -35,24 +34,19 @@ export interface Session {
 
 export type StaffRole = 'admin' | 'owner'
 
-/** A staff account, as the Users page lists it. */
 export interface StaffUser {
   id: string
   email: string
   role: StaffRole
   active: boolean
-  /** Created by the app itself (the default owner). */
   builtIn: boolean
-  /** The default owner. */
   isDefault: boolean
-  /** False until an invited admin sets a password through the emailed link. */
   hasPassword: boolean
   createdAt: string
   createdBy: string | null
   lastLoginAt: string | null
 }
 
-/** Public settings from /auth/config. */
 export interface AppConfig {
   studentDomain: string
   accountsResetMinutes: number
@@ -114,7 +108,6 @@ export const api = {
     await request('/auth/forgot-password', json({ email }))
   },
 
-  /** The email an invitation or reset link belongs to; fails if the link expired. */
   async checkPasswordLink(token: string): Promise<{ email: string }> {
     return (await request('/auth/password-link', json({ token }))).json()
   },
@@ -151,7 +144,6 @@ export const api = {
     return (await request(`/documents/${id}/signature`, init)).json()
   },
 
-  /** Authenticated admin request; returns the raw response (JSON, PDF or image). */
   admin(path: string, token: string): Promise<Response> {
     return request(`/admin${path}`, { headers: { Authorization: `Bearer ${token}` } })
   },

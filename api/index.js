@@ -1,5 +1,4 @@
 // Vercel serverless entry: the whole NestJS API runs as this one function.
-// vercel.json sends every /api/* request here; Nest routes it by its original path.
 import { createApp } from '../backend/dist/app.factory.js'
 
 let server

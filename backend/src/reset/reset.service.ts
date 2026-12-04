@@ -8,9 +8,7 @@ import { AppState } from './app-state.entity.js';
 
 /** Accounts reset at every quarter hour (:00, :15, :30, :45). */
 export const ACCOUNTS_RESET_MINUTES = 15;
-/** All data resets at every full hour. */
 export const DATA_RESET_MINUTES = 60;
-/** How often one server instance looks at the clock, at most. */
 const CHECK_INTERVAL_MS = 20_000;
 
 /**
@@ -40,7 +38,6 @@ export class ResetService implements OnApplicationBootstrap {
     await this.users.ensureDefaultOwner();
   }
 
-  /** Runs any reset that is due. Cheap when none is: at most one look every CHECK_INTERVAL_MS. */
   async check(force = false) {
     if (!force && Date.now() - this.lastCheck < CHECK_INTERVAL_MS) return;
     this.lastCheck = Date.now();
@@ -70,14 +67,12 @@ export class ResetService implements OnApplicationBootstrap {
     return Boolean(result.affected);
   }
 
-  /** Deletes every added admin and owner, and restores the default owner. */
   async resetAccounts() {
     const removed = await this.users.deleteAddedAccounts();
     await this.users.restoreDefaultOwner();
     this.logger.log(`Accounts reset: removed ${removed} added accounts, default owner restored.`);
   }
 
-  /** Deletes every student (their documents go with them) and every sign-in code. */
   async resetData() {
     // Deleting students also deletes their documents: the foreign key cascades.
     const students = await this.students.createQueryBuilder().delete().execute();

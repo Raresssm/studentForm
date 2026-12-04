@@ -10,7 +10,6 @@ function useAdminFetch() {
       try {
         return await api.admin(path, session?.token ?? '')
       } catch (err) {
-        // Expired or invalid token: drop the session, which sends the admin back to the login page.
         if (err instanceof ApiError && err.status === 401) logout()
         throw err
       }

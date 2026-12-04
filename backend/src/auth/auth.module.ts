@@ -25,7 +25,6 @@ import { RolesGuard } from './roles.guard.js';
   ],
   controllers: [AuthController],
   providers: [AuthService, RolesGuard],
-  // Modules that use RolesGuard need what it injects: JwtService and UsersService.
   exports: [JwtModule, UsersModule, RolesGuard],
 })
 export class AuthModule {}

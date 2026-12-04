@@ -55,7 +55,6 @@ export class PdfService {
       const left = doc.page.margins.left;
       const width = doc.page.width - left - doc.page.margins.right;
 
-      // Header
       doc.font('bold').fontSize(18).fillColor('#111827').text('Declarație de participare la curs', {
         align: 'center',
       });
@@ -70,7 +69,6 @@ export class PdfService {
       doc.moveTo(left, doc.y).lineTo(left + width, doc.y).strokeColor('#d1d5db').stroke();
       doc.moveDown(1);
 
-      // Student data
       doc.font('bold').fontSize(12).fillColor('#111827').text('Date student', left);
       doc.moveDown(0.4);
       const rows: [string, string][] = [
@@ -87,7 +85,6 @@ export class PdfService {
       }
       doc.moveDown(0.8);
 
-      // Body
       doc.font('regular').fontSize(10.5).fillColor('#111827');
       doc.text(
         `Subsemnatul/Subsemnata ${input.fullName}, înscris(ă) la cursul „${input.course}”, declar următoarele:`,

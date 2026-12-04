@@ -1,6 +1,5 @@
 import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
-/** The one-time token from an invitation or password-reset link. */
 export class PasswordTokenDto {
   @Matches(/^[a-f0-9]{64}$/, { message: 'Linkul nu este valid.' })
   token: string;

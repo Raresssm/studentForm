@@ -12,7 +12,6 @@ export interface SessionClaims {
 
 export type RequestWithSession = Request & { session?: SessionClaims };
 
-/** The signed-in user, set by RolesGuard. */
 export const CurrentSession = createParamDecorator(
   (_data: unknown, context: ExecutionContext) =>
     context.switchToHttp().getRequest<RequestWithSession>().session as SessionClaims,

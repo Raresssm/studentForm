@@ -1,8 +1,10 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Param, ParseUUIDPipe, StreamableFile, UseGuards } from '@nestjs/common';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { DocumentsService } from '../documents/documents.service.js';
 
+@ApiTags('admin')
 @Controller('admin/documents')
 @UseGuards(RolesGuard)
 @Roles('admin', 'owner')

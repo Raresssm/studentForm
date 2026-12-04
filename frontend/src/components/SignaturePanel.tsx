@@ -46,7 +46,6 @@ const canvasToBlob = (canvas: HTMLCanvasElement) =>
 
 interface Props {
   documentId: string
-  /** The signed-in student's session token; only the document's owner can sign it. */
   token: string
   onSigned: (document: StudentDocument) => void
 }

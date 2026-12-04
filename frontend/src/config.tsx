@@ -3,7 +3,6 @@ import { api, type AppConfig } from './api'
 
 const ConfigContext = createContext<AppConfig | null>(null)
 
-/** Loads the public settings once, when the app starts. */
 export function ConfigProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<AppConfig | null>(null)
 
@@ -21,7 +20,6 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   return <ConfigContext.Provider value={config}>{children}</ConfigContext.Provider>
 }
 
-/** The public settings, or null while they load. */
 export function useAppConfig() {
   return useContext(ConfigContext)
 }

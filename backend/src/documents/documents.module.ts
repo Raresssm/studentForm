@@ -8,7 +8,6 @@ import { DocumentsService } from './documents.service.js';
 import { PdfService } from './pdf.service.js';
 
 @Module({
-  // AuthModule provides what RolesGuard injects.
   imports: [TypeOrmModule.forFeature([StudentDocument]), StudentsModule, AuthModule],
   controllers: [DocumentsController],
   providers: [DocumentsService, PdfService],

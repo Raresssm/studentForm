@@ -29,14 +29,12 @@ export class StudentDocument {
   @Column({ type: 'bytea', select: false })
   pdf: Buffer;
 
-  /** The student's signature image (PNG or JPEG). */
   @Column({ type: 'bytea', nullable: true, select: false })
   signature: Buffer | null;
 
   @Column({ type: 'varchar', length: 20, nullable: true })
   signatureMimeType: string | null;
 
-  /** How the signature was provided: an uploaded image or drawn on the site. */
   @Column({ type: 'varchar', length: 10, nullable: true })
   signatureSource: 'upload' | 'drawn' | null;
 

@@ -4,9 +4,7 @@ import { useAppConfig } from '../config'
 
 interface Props {
   onSignedIn: (session: Session) => void
-  /** A message to show above the form, e.g. when a session expired. */
   notice?: string | null
-  /** Staff sign-in (email + password, with recovery) instead of the student code sign-in. */
   staff?: boolean
 }
 
@@ -14,10 +12,6 @@ type View = 'student' | 'code' | 'staff' | 'forgot'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/**
- * Students type the part before @student.unitbv.ro and get a 6-digit code by email.
- * Staff sign in with email and password, on /admin only.
- */
 export default function SignIn({ onSignedIn, notice, staff = false }: Props) {
   const config = useAppConfig()
   const studentDomain = config?.studentDomain ?? 'student.unitbv.ro'
@@ -33,7 +27,6 @@ export default function SignIn({ onSignedIn, notice, staff = false }: Props) {
   const [resendAt, setResendAt] = useState(0)
   const [now, setNow] = useState(() => Date.now())
 
-  // Tick once a second while the resend button is waiting.
   useEffect(() => {
     if (resendAt <= Date.now()) return
     const timer = setInterval(() => setNow(Date.now()), 1000)
