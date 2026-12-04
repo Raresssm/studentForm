@@ -44,21 +44,21 @@ export class UsersService {
     this.appUrl = config.get<string>('FRONTEND_URL', 'http://localhost:5173').replace(/\/$/, '');
   }
 
-  /** Creates the default super-admin, or brings it back to active, super-admin, original password. */
-  async restoreDefaultSuperadmin() {
+  /** Creates the default owner, or brings it back to active, owner, original password. */
+  async restoreDefaultOwner() {
     // Remove a built-in account left under an older default address.
     await this.users.delete({ builtIn: true, email: Not(this.defaultEmail) });
     const existing = await this.users.findOneBy({ email: this.defaultEmail });
     const passwordHash = await bcrypt.hash(this.defaultPassword, 12);
     if (!existing) {
       await this.users.save(
-        this.users.create({ email: this.defaultEmail, role: 'superadmin', builtIn: true, passwordHash, createdBy: null }),
+        this.users.create({ email: this.defaultEmail, role: 'owner', builtIn: true, passwordHash, createdBy: null }),
       );
-      this.logger.log(`Created the default super-admin ${this.defaultEmail}.`);
+      this.logger.log(`Created the default owner ${this.defaultEmail}.`);
       return;
     }
     await this.users.update(existing.id, {
-      role: 'superadmin',
+      role: 'owner',
       active: true,
       builtIn: true,
       passwordHash,
@@ -67,9 +67,9 @@ export class UsersService {
     });
   }
 
-  /** Creates the default super-admin if it doesn't exist yet (e.g. after changing SUPERADMIN_EMAIL). */
-  async ensureDefaultSuperadmin() {
-    if (!(await this.users.existsBy({ email: this.defaultEmail }))) await this.restoreDefaultSuperadmin();
+  /** Creates the default owner if it is missing or has another role (e.g. after changing SUPERADMIN_EMAIL). */
+  async ensureDefaultOwner() {
+    if (!(await this.users.existsBy({ email: this.defaultEmail, role: 'owner' }))) await this.restoreDefaultOwner();
   }
 
   private isDefault(email: string) {
@@ -108,15 +108,15 @@ export class UsersService {
   }
 
   /**
-   * Records a sign-in. The first time another super-admin signs in, the default account is
+   * Records a sign-in. The first time another owner signs in, the default account is
    * switched off: the handover is complete and its password no longer works.
    */
   async recordLogin(user: User) {
     await this.users.update(user.id, { lastLoginAt: new Date() });
-    if (user.role !== 'superadmin' || this.isDefault(user.email)) return;
+    if (user.role !== 'owner' || this.isDefault(user.email)) return;
     const result = await this.users.update({ email: this.defaultEmail, active: true }, { active: false });
     if (result.affected) {
-      this.logger.log(`Default super-admin disabled: ${user.email} has signed in as super-admin.`);
+      this.logger.log(`Default owner disabled: ${user.email} has signed in as owner.`);
     }
   }
 
@@ -171,7 +171,7 @@ export class UsersService {
     return `${this.appUrl}/parola?token=${token}`;
   }
 
-  // ---------- Account management (super-admins) ----------
+  // ---------- Account management (owners) ----------
 
   async list() {
     const users = await this.users.find({
@@ -217,11 +217,11 @@ export class UsersService {
     const user = await this.findOrThrow(id);
 
     const deactivating = dto.active === false && user.active;
-    const demoting = dto.role === 'admin' && user.role === 'superadmin';
+    const demoting = dto.role === 'admin' && user.role === 'owner';
     if (user.email === actorEmail && (deactivating || (dto.role && dto.role !== user.role))) {
       throw new BadRequestException('Nu iti poti modifica propriul cont.');
     }
-    if (deactivating || demoting) await this.assertNotLastSuperadmin(user);
+    if (deactivating || demoting) await this.assertNotLastOwner(user);
 
     if (dto.role) user.role = dto.role;
     if (dto.active !== undefined) user.active = dto.active;
@@ -232,12 +232,12 @@ export class UsersService {
   async remove(id: string, actorEmail: string) {
     const user = await this.findOrThrow(id);
     if (user.email === actorEmail) throw new BadRequestException('Nu iti poti sterge propriul cont.');
-    await this.assertNotLastSuperadmin(user);
+    await this.assertNotLastOwner(user);
     await this.users.delete(user.id);
     return { id };
   }
 
-  /** Deletes every account a super-admin added (the default super-admin stays). */
+  /** Deletes every account an owner added (the default owner stays). */
   async deleteAddedAccounts() {
     const result = await this.users.delete({ builtIn: false });
     return result.affected ?? 0;
@@ -266,10 +266,10 @@ export class UsersService {
     return user;
   }
 
-  private async assertNotLastSuperadmin(user: User) {
-    if (user.role !== 'superadmin' || !user.active) return;
-    if ((await this.users.countBy({ role: 'superadmin', active: true })) <= 1) {
-      throw new BadRequestException('Trebuie sa ramana cel putin un superadministrator activ.');
+  private async assertNotLastOwner(user: User) {
+    if (user.role !== 'owner' || !user.active) return;
+    if ((await this.users.countBy({ role: 'owner', active: true })) <= 1) {
+      throw new BadRequestException('Trebuie sa ramana cel putin un owner activ.');
     }
   }
 

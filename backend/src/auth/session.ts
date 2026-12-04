@@ -1,7 +1,7 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 
-export type Role = 'student' | 'admin' | 'superadmin';
+export type Role = 'student' | 'admin' | 'owner';
 
 /** What a session token carries. For staff, `sub` is the user id; for students, their email. */
 export interface SessionClaims {

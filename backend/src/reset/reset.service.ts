@@ -15,7 +15,7 @@ const CHECK_INTERVAL_MS = 20_000;
 
 /**
  * The app is a public demo, so nothing is kept for long. Resets follow the clock:
- * - every 15 minutes: added admins and super-admins are deleted, admin@admin.ro is restored;
+ * - every 15 minutes: added admins and owners are deleted, admin@admin.ro is restored;
  * - every hour: every student, document and sign-in code is deleted.
  *
  * There is no timer: every request (and startup) checks whether a reset time has passed since the
@@ -37,7 +37,7 @@ export class ResetService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap() {
     await this.check(true);
-    await this.users.ensureDefaultSuperadmin();
+    await this.users.ensureDefaultOwner();
   }
 
   /** Runs any reset that is due. Cheap when none is: at most one look every CHECK_INTERVAL_MS. */
@@ -70,11 +70,11 @@ export class ResetService implements OnApplicationBootstrap {
     return Boolean(result.affected);
   }
 
-  /** Deletes every added admin and super-admin, and restores the default super-admin. */
+  /** Deletes every added admin and owner, and restores the default owner. */
   async resetAccounts() {
     const removed = await this.users.deleteAddedAccounts();
-    await this.users.restoreDefaultSuperadmin();
-    this.logger.log(`Accounts reset: removed ${removed} added accounts, default super-admin restored.`);
+    await this.users.restoreDefaultOwner();
+    this.logger.log(`Accounts reset: removed ${removed} added accounts, default owner restored.`);
   }
 
   /** Deletes every student (their documents go with them) and every sign-in code. */

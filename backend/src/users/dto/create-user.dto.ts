@@ -8,6 +8,6 @@ export class CreateUserDto {
   @MaxLength(254)
   email: string;
 
-  @IsIn(['admin', 'superadmin'], { message: 'Rolul trebuie sa fie admin sau superadmin.' })
+  @IsIn(['admin', 'owner'], { message: 'Rolul trebuie sa fie admin sau owner.' })
   role: StaffRole;
 }

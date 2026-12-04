@@ -4,10 +4,10 @@ import { useAuth } from '../auth'
 
 const ROLE_LABELS: Record<StaffRole, string> = {
   admin: 'Administrator',
-  superadmin: 'Superadministrator',
+  owner: 'Owner',
 }
 
-/** Staff account management: add, change role, deactivate, delete. Super-admins only. */
+/** Staff account management: add, change role, deactivate, delete. Owners only. */
 export default function AdminUsersPage() {
   const { session, logout } = useAuth()
   const token = session?.token ?? ''
@@ -133,7 +133,7 @@ export default function AdminUsersPage() {
           <label htmlFor="new-user-role">Rol</label>
           <select id="new-user-role" value={role} onChange={(e) => setRole(e.target.value as StaffRole)}>
             <option value="admin">{ROLE_LABELS.admin}</option>
-            <option value="superadmin">{ROLE_LABELS.superadmin}</option>
+            <option value="owner">{ROLE_LABELS.owner}</option>
           </select>
         </div>
         <button type="submit" className="btn btn-primary" disabled={adding}>
@@ -193,7 +193,7 @@ export default function AdminUsersPage() {
                         onChange={(e) => void change(user, { role: e.target.value as StaffRole })}
                       >
                         <option value="admin">{ROLE_LABELS.admin}</option>
-                        <option value="superadmin">{ROLE_LABELS.superadmin}</option>
+                        <option value="owner">{ROLE_LABELS.owner}</option>
                       </select>
                     </td>
                     <td data-label="Status">

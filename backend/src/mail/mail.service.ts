@@ -64,7 +64,7 @@ export class MailService {
   }
 
   async sendStaffInvite(to: string, role: string, invitedBy: string, link: string) {
-    const roleName = role === 'superadmin' ? 'superadministrator' : 'administrator';
+    const roleName = role === 'owner' ? 'owner' : 'administrator';
     const loginUrl = `${new URL(link).origin}/admin`;
     await this.send({
       to,

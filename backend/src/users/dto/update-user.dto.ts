@@ -3,7 +3,7 @@ import type { StaffRole } from '../user.entity.js';
 
 export class UpdateUserDto {
   @IsOptional()
-  @IsIn(['admin', 'superadmin'], { message: 'Rolul trebuie sa fie admin sau superadmin.' })
+  @IsIn(['admin', 'owner'], { message: 'Rolul trebuie sa fie admin sau owner.' })
   role?: StaffRole;
 
   @IsOptional()

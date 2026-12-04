@@ -23,7 +23,7 @@ export interface StudentInput {
   notes?: string
 }
 
-export type Role = 'student' | 'admin' | 'superadmin'
+export type Role = 'student' | 'admin' | 'owner'
 
 /** A signed-in person, from /auth/confirm-code. */
 export interface Session {
@@ -33,7 +33,7 @@ export interface Session {
   expiresAt: string
 }
 
-export type StaffRole = 'admin' | 'superadmin'
+export type StaffRole = 'admin' | 'owner'
 
 /** A staff account, as the Users page lists it. */
 export interface StaffUser {
@@ -41,9 +41,9 @@ export interface StaffUser {
   email: string
   role: StaffRole
   active: boolean
-  /** Created by the app itself (the default super-admin). */
+  /** Created by the app itself (the default owner). */
   builtIn: boolean
-  /** The default super-admin. */
+  /** The default owner. */
   isDefault: boolean
   /** False until an invited admin sets a password through the emailed link. */
   hasPassword: boolean

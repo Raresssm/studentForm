@@ -10,7 +10,7 @@ import SetPasswordPage from './pages/SetPasswordPage'
 import StudentFormPage from './pages/StudentFormPage'
 
 /** Staff pages; anyone else gets the staff sign-in in their place. The API checks roles itself. */
-function StaffRoute({ children, superadminOnly = false }: { children: ReactNode; superadminOnly?: boolean }) {
+function StaffRoute({ children, ownerOnly = false }: { children: ReactNode; ownerOnly?: boolean }) {
   const { session, isStaff, signIn } = useAuth()
   if (!isStaff) {
     return (
@@ -19,7 +19,7 @@ function StaffRoute({ children, superadminOnly = false }: { children: ReactNode;
       </div>
     )
   }
-  if (superadminOnly && session?.role !== 'superadmin') return <Navigate to="/admin" replace />
+  if (ownerOnly && session?.role !== 'owner') return <Navigate to="/admin" replace />
   return children
 }
 
@@ -51,7 +51,7 @@ export default function App() {
                 Documente
               </NavLink>
             )}
-            {session?.role === 'superadmin' && <NavLink to="/admin/users">Utilizatori</NavLink>}
+            {session?.role === 'owner' && <NavLink to="/admin/users">Utilizatori</NavLink>}
             {session && (
               <>
                 <span className="nav-user" title={session.email}>
@@ -83,7 +83,7 @@ export default function App() {
           <Route
             path="/admin/users"
             element={
-              <StaffRoute superadminOnly>
+              <StaffRoute ownerOnly>
                 <AdminUsersPage />
               </StaffRoute>
             }

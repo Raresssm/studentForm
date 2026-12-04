@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-export type StaffRole = 'admin' | 'superadmin';
+export type StaffRole = 'admin' | 'owner';
 
 /** A staff account. Students are not stored here: they sign in with their university address. */
 @Entity('users')
@@ -11,7 +11,7 @@ export class User {
   @Column({ unique: true, length: 254 })
   email: string;
 
-  /** admin: sees signed documents. superadmin: also manages users. */
+  /** admin: sees signed documents. owner: also manages users. */
   @Column({ type: 'varchar', length: 20 })
   role: StaffRole;
 
@@ -19,7 +19,7 @@ export class User {
   @Column({ default: true })
   active: boolean;
 
-  /** Created by the app itself (the default super-admin), not added by a person. */
+  /** Created by the app itself (the default owner), not added by a person. */
   @Column({ default: false })
   builtIn: boolean;
 

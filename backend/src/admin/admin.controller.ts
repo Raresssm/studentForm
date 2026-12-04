@@ -5,7 +5,7 @@ import { DocumentsService } from '../documents/documents.service.js';
 
 @Controller('admin/documents')
 @UseGuards(RolesGuard)
-@Roles('admin', 'superadmin')
+@Roles('admin', 'owner')
 export class AdminController {
   constructor(private readonly documentsService: DocumentsService) {}
 

@@ -6,10 +6,10 @@ import { CreateUserDto } from '../users/dto/create-user.dto.js';
 import { UpdateUserDto } from '../users/dto/update-user.dto.js';
 import { UsersService } from '../users/users.service.js';
 
-/** Staff account management, for super-admins only. */
+/** Staff account management, for owners only. */
 @Controller('admin/users')
 @UseGuards(RolesGuard)
-@Roles('superadmin')
+@Roles('owner')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
