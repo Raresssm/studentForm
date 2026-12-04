@@ -51,7 +51,7 @@ Total time: about 30 minutes.
 ## Step 3 — Set up email on Brevo
 
 1. Sign up at [brevo.com](https://www.brevo.com) (free plan).
-2. **Verify the sender address.** Go to **Settings → Senders, domains & dedicated IPs → Senders → Add a sender**. Name: `Declaratii Studenti`, email: your Gmail address (e.g. `nu.sunt.spam.jur@gmail.com`). Brevo emails that address a confirmation link; click it.
+2. **Verify the sender address.** Go to **Settings → Senders, domains & dedicated IPs → Senders → Add a sender**. Name: `studentForm`, email: your Gmail address (e.g. `nu.sunt.spam.jur@gmail.com`). Brevo emails that address a confirmation link; click it.
 3. **Create an API key.** Go to **Settings → SMTP & API → API keys → Generate a new API key**. Name it `vercel`, copy the key (starts with `xkeysib-`). It's shown only once.
 4. If Brevo asks you to activate your account for transactional emails (it sometimes asks a few questions about what you send), complete that; codes won't send until it's done.
 
@@ -69,7 +69,7 @@ Total time: about 30 minutes.
    | `DATABASE_URL` | the Neon connection string from step 2 |
    | `JWT_SECRET` | a long random string; make one with `openssl rand -hex 32` in a terminal |
    | `BREVO_API_KEY` | the Brevo key from step 3 |
-   | `MAIL_FROM` | `Declaratii Studenti <nu.sunt.spam.jur@gmail.com>` (the address you verified in Brevo) |
+   | `MAIL_FROM` | `studentForm <nu.sunt.spam.jur@gmail.com>` (the address you verified in Brevo) |
    | `SUPERADMIN_EMAIL` | `admin@admin.ro` |
    | `SUPERADMIN_PASSWORD` | `admin` (or something else) |
    | `STUDENT_EMAIL_DOMAIN` | `student.unitbv.ro` |

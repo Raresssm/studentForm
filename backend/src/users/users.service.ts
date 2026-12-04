@@ -30,7 +30,7 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
-  readonly defaultEmail: string;
+  private readonly defaultEmail: string;
   private readonly defaultPassword: string;
   private readonly appUrl: string;
 
@@ -72,7 +72,7 @@ export class UsersService {
     if (!(await this.users.existsBy({ email: this.defaultEmail }))) await this.restoreDefaultSuperadmin();
   }
 
-  isDefault(email: string) {
+  private isDefault(email: string) {
     return email === this.defaultEmail;
   }
 
@@ -129,10 +129,10 @@ export class UsersService {
       select: { id: true, email: true, passwordTokenExpiresAt: true },
     });
     if (!user) return;
-    const sentAt = user.passwordTokenExpiresAt
-      ? user.passwordTokenExpiresAt.getTime() - RESET_LINK_HOURS * 60 * 60_000
-      : 0;
-    if (Date.now() - sentAt < RESET_EMAIL_COOLDOWN_MS) return;
+    // When the current reset link was sent. Negative for an invitation link, which lasts longer.
+    const expiresIn = (user.passwordTokenExpiresAt?.getTime() ?? 0) - Date.now();
+    const resetSentAgo = RESET_LINK_HOURS * 60 * 60_000 - expiresIn;
+    if (resetSentAgo >= 0 && resetSentAgo < RESET_EMAIL_COOLDOWN_MS) return;
     const link = await this.issuePasswordLink(user.id, RESET_LINK_HOURS);
     await this.mail.sendPasswordReset(user.email, link);
   }
@@ -208,6 +208,7 @@ export class UsersService {
   async resendInvite(id: string, actorEmail: string) {
     const user = await this.findOrThrow(id);
     if (user.builtIn) throw new BadRequestException('Contul implicit nu primeste invitatii.');
+    if (!user.active) throw new BadRequestException('Activeaza contul inainte de a retrimite invitatia.');
     await this.sendInvite(user, actorEmail);
     return { id };
   }

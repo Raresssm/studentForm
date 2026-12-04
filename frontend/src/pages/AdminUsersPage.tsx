@@ -55,7 +55,7 @@ export default function AdminUsersPage() {
       setUsers((list) => [...(list ?? []), user])
       setEmail('')
       setRole('admin')
-      setSuccess(`${user.email} a fost adaugat si a primit un email pentru a-si seta parola.`)
+      setSuccess(`${user.email} a fost adaugat si a primit un email pentru a-si seta parola. Daca nu il gaseste, sa verifice si folderul Spam.`)
     } catch (err) {
       fail(err, 'Utilizatorul nu a putut fi adaugat.')
     } finally {
@@ -215,7 +215,7 @@ export default function AdminUsersPage() {
                     <td className="row-actions">
                       {!locked && (
                         <>
-                          {!user.hasPassword && !user.isDefault && (
+                          {!user.hasPassword && !user.isDefault && user.active && (
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"

@@ -12,6 +12,8 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
       // The server is unreachable; pages show their own connection errors, so use defaults here.
       setConfig({
         studentDomain: 'student.unitbv.ro',
+        accountsResetMinutes: 15,
+        dataResetMinutes: 60,
       })
     })
   }, [])

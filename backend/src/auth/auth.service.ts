@@ -13,6 +13,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { MoreThan, Repository } from 'typeorm';
 import { MailService } from '../mail/mail.service.js';
+import { ACCOUNTS_RESET_MINUTES, DATA_RESET_MINUTES } from '../reset/reset.service.js';
 import type { User } from '../users/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { EmailVerification } from './email-verification.entity.js';
@@ -48,12 +49,16 @@ export class AuthService {
 
   /** What the sign-in page needs to know. Public: it reveals nothing that isn't on screen anyway. */
   publicConfig() {
-    return { studentDomain: this.studentDomain };
+    return {
+      studentDomain: this.studentDomain,
+      accountsResetMinutes: ACCOUNTS_RESET_MINUTES,
+      dataResetMinutes: DATA_RESET_MINUTES,
+    };
   }
 
   /** Emails a 6-digit sign-in code to a student address. */
   async requestCode(email: string) {
-    await this.assertCanRequestCode(email);
+    this.assertStudentEmail(email);
 
     const latest = await this.codes.findOne({ where: { email }, order: { createdAt: 'DESC' } });
     if (latest) {
@@ -96,8 +101,9 @@ export class AuthService {
     return { email, expiresAt: record.expiresAt, resendAfterSeconds: RESEND_COOLDOWN_SECONDS };
   }
 
-  /** Checks a code and, if it matches, returns a session for the person's role. */
+  /** Checks a code and, if it matches, returns a student session. */
   async confirmCode(email: string, code: string) {
+    this.assertStudentEmail(email);
     const latest = await this.codes.findOne({ where: { email }, order: { createdAt: 'DESC' } });
     if (!latest || latest.verifiedAt || latest.expiresAt.getTime() < Date.now()) {
       throw new BadRequestException('Codul a expirat sau nu mai este valabil. Cere un cod nou.');
@@ -123,7 +129,6 @@ export class AuthService {
       );
     }
     await this.codes.update(latest.id, { verifiedAt: new Date() });
-    if (!this.isStudentEmail(email)) throw new BadRequestException(`Foloseste adresa ta @${this.studentDomain}.`);
     return this.studentSession(email);
   }
 
@@ -177,13 +182,11 @@ export class AuthService {
     return { ...claims, token, expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000) };
   }
 
-  /** Codes are for students only; staff accounts sign in with their password. */
-  private async assertCanRequestCode(email: string) {
-    if (this.isStudentEmail(email)) return;
-    if (this.users.isDefault(email) || (await this.users.findActiveByEmail(email))) {
-      throw new BadRequestException('Conturile de administrator se conecteaza cu parola.');
+  /** Codes are for students only. The answer is the same for every other address, staff included. */
+  private assertStudentEmail(email: string) {
+    if (!this.isStudentEmail(email)) {
+      throw new BadRequestException(`Foloseste adresa ta @${this.studentDomain}.`);
     }
-    throw new BadRequestException(`Foloseste adresa ta @${this.studentDomain}.`);
   }
 
   private isStudentEmail(email: string) {

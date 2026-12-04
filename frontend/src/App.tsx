@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth'
+import ResetTimer from './components/ResetTimer'
 import SignIn from './components/SignIn'
 import AdminDocumentsPage from './pages/AdminDocumentsPage'
 import AdminUsersPage from './pages/AdminUsersPage'
@@ -63,6 +64,7 @@ export default function App() {
             )}
           </nav>
         </div>
+        <ResetTimer />
       </header>
 
       <main className="container">

@@ -110,7 +110,7 @@ export default function SignIn({ onSignedIn, notice, staff = false }: Props) {
     }
     void run(async () => {
       await api.forgotPassword(value)
-      setInfo('Daca adresa are cont, vei primi un email cu un link pentru resetarea parolei.')
+      setInfo('Daca adresa are cont, vei primi un email cu un link pentru resetarea parolei. Verifica si folderul Spam.')
     }, 'Cererea nu a putut fi trimisa. Incearca din nou.')
   }
 
@@ -166,6 +166,7 @@ export default function SignIn({ onSignedIn, notice, staff = false }: Props) {
           <p>
             Am trimis un cod la <strong>{email}</strong>.
           </p>
+          <p className="muted small">Daca nu il gasesti, verifica si folderul Spam.</p>
           <div className="field">
             <label htmlFor="signin-code">Codul din email</label>
             <input

@@ -55,6 +55,8 @@ export interface StaffUser {
 /** Public settings from /auth/config. */
 export interface AppConfig {
   studentDomain: string
+  accountsResetMinutes: number
+  dataResetMinutes: number
 }
 
 export class ApiError extends Error {
