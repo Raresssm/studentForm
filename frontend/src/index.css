@@ -817,6 +817,10 @@ select:disabled {
   background: var(--success-soft);
   color: var(--success);
 }
+.status-pending {
+  background: #fff4dc;
+  color: #8a5a00;
+}
 .status-inactive {
   background: var(--bg);
   color: var(--muted);

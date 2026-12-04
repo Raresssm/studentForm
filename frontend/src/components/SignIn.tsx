@@ -8,23 +8,25 @@ interface Props {
   notice?: string | null
 }
 
+type View = 'student' | 'code' | 'staff' | 'forgot'
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 /**
- * Sign-in for everyone, then a 6-digit code by email. Students type the part before
- * @student.unitbv.ro; "Cont de administrator" switches to a full email field for staff, whose
- * address can be anything a super-admin added. The default super-admin gets a password box
- * instead of a code, while that account is still active.
+ * Sign-in. Students type the part before @student.unitbv.ro and get a 6-digit code by email.
+ * "Cont de administrator" switches to email + password for staff, with password recovery.
  */
 export default function SignIn({ onSignedIn, notice }: Props) {
   const config = useAppConfig()
   const studentDomain = config?.studentDomain ?? 'student.unitbv.ro'
 
-  const [mode, setMode] = useState<'student' | 'staff'>('student')
-  const [step, setStep] = useState<'email' | 'code'>('email')
+  const [view, setView] = useState<View>('student')
   const [input, setInput] = useState('')
   const [password, setPassword] = useState('')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [resendAt, setResendAt] = useState(0)
   const [now, setNow] = useState(() => Date.now())
@@ -38,166 +40,130 @@ export default function SignIn({ onSignedIn, notice }: Props) {
 
   const secondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000))
   const value = input.trim().toLowerCase()
-  const typedEmail = mode === 'student' ? `${value.split('@')[0]}@${studentDomain}` : value
-  const usesPassword = mode === 'staff' && Boolean(config?.passwordLogin && value === config.defaultAdminEmail)
 
-  const switchMode = (next: 'student' | 'staff') => {
-    setMode(next)
-    setInput('')
+  const go = (next: View, keepInput = false) => {
+    setView(next)
+    if (!keepInput) setInput('')
     setPassword('')
+    setCode('')
     setError(null)
+    setInfo(null)
   }
 
-  const sendCode = async (address: string) => {
+  const run = async (task: () => Promise<void>, fallback: string) => {
     setBusy(true)
     setError(null)
     try {
-      const { resendAfterSeconds } = await api.requestCode(address)
-      setEmail(address)
-      setCode('')
-      setStep('code')
-      setNow(Date.now())
-      setResendAt(Date.now() + resendAfterSeconds * 1000)
+      await task()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Codul nu a putut fi trimis. Incearca din nou.')
+      setError(err instanceof ApiError ? err.message : fallback)
     } finally {
       setBusy(false)
     }
   }
 
-  const onSubmitEmail = async (event: FormEvent) => {
-    event.preventDefault()
-    if (mode === 'student') {
-      const [local, domain] = value.split('@')
-      if (!local || /\s/.test(local) || (domain !== undefined && domain !== studentDomain)) {
-        setError(`Introdu adresa ta @${studentDomain}.`)
-        return
-      }
-      return void sendCode(typedEmail)
-    }
+  const sendCode = (address: string) =>
+    run(async () => {
+      const { resendAfterSeconds } = await api.requestCode(address)
+      setEmail(address)
+      setCode('')
+      setView('code')
+      setNow(Date.now())
+      setResendAt(Date.now() + resendAfterSeconds * 1000)
+    }, 'Codul nu a putut fi trimis. Incearca din nou.')
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError('Introdu o adresa de email valida.')
+  const onStudentSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    const [local, domain] = value.split('@')
+    if (!local || /\s/.test(local) || (domain !== undefined && domain !== studentDomain)) {
+      setError(`Introdu adresa ta @${studentDomain}.`)
       return
     }
-    if (!usesPassword) return void sendCode(value)
-    if (!password) {
-      setError('Introdu parola.')
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      onSignedIn(await api.passwordLogin(value, password))
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Autentificarea a esuat.')
-      setBusy(false)
-    }
+    void sendCode(`${local}@${studentDomain}`)
   }
 
-  const onSubmitCode = async (event: FormEvent) => {
+  const onCodeSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!/^\d{6}$/.test(code)) {
       setError('Introdu cele 6 cifre din email.')
       return
     }
-    setBusy(true)
-    setError(null)
-    try {
-      onSignedIn(await api.confirmCode(email, code))
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Codul nu a putut fi verificat. Incearca din nou.')
-      setBusy(false)
-    }
+    void run(async () => onSignedIn(await api.confirmCode(email, code)), 'Codul nu a putut fi verificat. Incearca din nou.')
   }
 
-  const changeEmail = () => {
-    setStep('email')
-    setCode('')
-    setError(null)
+  const onStaffSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!EMAIL_PATTERN.test(value) || !password) {
+      setError('Introdu emailul si parola.')
+      return
+    }
+    void run(async () => onSignedIn(await api.staffLogin(value, password)), 'Autentificarea a esuat.')
   }
+
+  const onForgotSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!EMAIL_PATTERN.test(value)) {
+      setError('Introdu o adresa de email valida.')
+      return
+    }
+    void run(async () => {
+      await api.forgotPassword(value)
+      setInfo('Daca adresa are cont, vei primi un email cu un link pentru resetarea parolei.')
+    }, 'Cererea nu a putut fi trimisa. Incearca din nou.')
+  }
+
+  const titles: Record<View, string> = {
+    student: 'Conectare',
+    code: 'Conectare',
+    staff: 'Conectare administrator',
+    forgot: 'Resetare parola',
+  }
+
+  const errorBox = error && (
+    <p className="alert alert-error" role="alert">
+      {error}
+    </p>
+  )
 
   return (
     <section className="card form verification" aria-labelledby="signin-title">
-      <h2 id="signin-title">{mode === 'student' ? 'Conectare' : 'Conectare administrator'}</h2>
+      <h2 id="signin-title">{titles[view]}</h2>
 
       {notice && <p className="alert alert-info">{notice}</p>}
 
-      {step === 'email' ? (
-        <form className="verification-step" onSubmit={onSubmitEmail} noValidate>
+      {view === 'student' && (
+        <form className="verification-step" onSubmit={onStudentSubmit} noValidate>
           <div className="field">
             <label htmlFor="signin-email">Email</label>
-            {mode === 'student' ? (
-              <div className="input-group">
-                <input
-                  id="signin-email"
-                  type="text"
-                  inputMode="email"
-                  autoComplete="username"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  placeholder="prenume.nume"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  autoFocus
-                />
-                <span className="input-suffix">@{studentDomain}</span>
-              </div>
-            ) : (
+            <div className="input-group">
               <input
                 id="signin-email"
-                type="email"
+                type="text"
                 inputMode="email"
                 autoComplete="username"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="nume@unitbv.ro"
+                placeholder="prenume.nume"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 autoFocus
               />
-            )}
-          </div>
-
-          {!usesPassword && <p className="muted small">Vei primi un cod de verificare pe email.</p>}
-
-          {usesPassword && (
-            <div className="field">
-              <label htmlFor="signin-password">Parola</label>
-              <input
-                id="signin-password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <span className="input-suffix">@{studentDomain}</span>
             </div>
-          )}
-
-          {error && (
-            <p className="alert alert-error" role="alert">
-              {error}
-            </p>
-          )}
+          </div>
+          <p className="muted small">Vei primi un cod de verificare pe email.</p>
+          {errorBox}
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-            {usesPassword
-              ? busy
-                ? 'Se conecteaza…'
-                : 'Conectare'
-              : busy
-                ? 'Se trimite codul…'
-                : 'Trimite codul'}
+            {busy ? 'Se trimite codul…' : 'Trimite codul'}
           </button>
-          <button
-            type="button"
-            className="link-button signin-switch"
-            onClick={() => switchMode(mode === 'student' ? 'staff' : 'student')}
-          >
-            {mode === 'student' ? 'Cont de administrator' : 'Sunt student'}
+          <button type="button" className="link-button signin-switch" onClick={() => go('staff')}>
+            Cont de administrator
           </button>
         </form>
-      ) : (
-        <form className="verification-step" onSubmit={onSubmitCode} noValidate>
+      )}
+
+      {view === 'code' && (
+        <form className="verification-step" onSubmit={onCodeSubmit} noValidate>
           <p>
             Am trimis un cod la <strong>{email}</strong>.
           </p>
@@ -216,11 +182,7 @@ export default function SignIn({ onSignedIn, notice }: Props) {
               autoFocus
             />
           </div>
-          {error && (
-            <p className="alert alert-error" role="alert">
-              {error}
-            </p>
-          )}
+          {errorBox}
           <button type="submit" className="btn btn-primary btn-block" disabled={busy || code.length !== 6}>
             {busy ? 'Se verifica…' : 'Verifica codul'}
           </button>
@@ -233,10 +195,75 @@ export default function SignIn({ onSignedIn, notice }: Props) {
             >
               {secondsLeft > 0 ? `Retrimite codul (${secondsLeft}s)` : 'Retrimite codul'}
             </button>
-            <button type="button" className="link-button" onClick={changeEmail} disabled={busy}>
+            <button type="button" className="link-button" onClick={() => go('student')} disabled={busy}>
               Schimba adresa
             </button>
           </div>
+        </form>
+      )}
+
+      {view === 'staff' && (
+        <form className="verification-step" onSubmit={onStaffSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="signin-email">Email</label>
+            <input
+              id="signin-email"
+              type="email"
+              autoComplete="username"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              autoFocus
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="signin-password">Parola</label>
+            <input
+              id="signin-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          {errorBox}
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+            {busy ? 'Se conecteaza…' : 'Conectare'}
+          </button>
+          <div className="verification-links">
+            <button type="button" className="link-button" onClick={() => go('forgot', true)}>
+              Ai uitat parola?
+            </button>
+            <button type="button" className="link-button" onClick={() => go('student')}>
+              Sunt student
+            </button>
+          </div>
+        </form>
+      )}
+
+      {view === 'forgot' && (
+        <form className="verification-step" onSubmit={onForgotSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="signin-email">Email</label>
+            <input
+              id="signin-email"
+              type="email"
+              autoComplete="username"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              autoFocus
+            />
+          </div>
+          {info ? <p className="alert alert-success">{info}</p> : errorBox}
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy || Boolean(info)}>
+            {busy ? 'Se trimite…' : 'Trimite linkul de resetare'}
+          </button>
+          <button type="button" className="link-button signin-switch" onClick={() => go('staff', true)}>
+            Inapoi la conectare
+          </button>
         </form>
       )}
     </section>

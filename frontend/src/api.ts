@@ -43,8 +43,10 @@ export interface StaffUser {
   active: boolean
   /** Created by the app itself (the default super-admin). */
   builtIn: boolean
-  /** The default super-admin (password login). */
+  /** The default super-admin. */
   isDefault: boolean
+  /** False until an invited admin sets a password through the emailed link. */
+  hasPassword: boolean
   createdAt: string
   createdBy: string | null
   lastLoginAt: string | null
@@ -53,9 +55,6 @@ export interface StaffUser {
 /** Public settings from /auth/config. */
 export interface AppConfig {
   studentDomain: string
-  defaultAdminEmail: string
-  /** Whether the default super-admin's password login is still enabled. */
-  passwordLogin: boolean
 }
 
 export class ApiError extends Error {
@@ -105,8 +104,21 @@ export const api = {
     return (await request('/auth/config')).json()
   },
 
-  async passwordLogin(email: string, password: string): Promise<Session> {
-    return (await request('/auth/password', json({ email, password }))).json()
+  async staffLogin(email: string, password: string): Promise<Session> {
+    return (await request('/auth/staff-login', json({ email, password }))).json()
+  },
+
+  async forgotPassword(email: string): Promise<void> {
+    await request('/auth/forgot-password', json({ email }))
+  },
+
+  /** The email an invitation or reset link belongs to; fails if the link expired. */
+  async checkPasswordLink(token: string): Promise<{ email: string }> {
+    return (await request('/auth/password-link', json({ token }))).json()
+  },
+
+  async setPassword(token: string, password: string): Promise<Session> {
+    return (await request('/auth/set-password', json({ token, password }))).json()
   },
 
   async requestCode(email: string): Promise<{ email: string; expiresAt: string; resendAfterSeconds: number }> {
@@ -153,6 +165,10 @@ export const api = {
   async updateUser(token: string, id: string, changes: { role?: StaffRole; active?: boolean }): Promise<StaffUser> {
     const init = json(changes, { Authorization: `Bearer ${token}` }, 'PATCH')
     return (await request(`/admin/users/${id}`, init)).json()
+  },
+
+  async resendInvite(token: string, id: string): Promise<void> {
+    await request(`/admin/users/${id}/invite`, json({}, { Authorization: `Bearer ${token}` }))
   },
 
   async deleteUser(token: string, id: string): Promise<void> {

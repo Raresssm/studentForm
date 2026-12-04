@@ -1,13 +1,9 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsEmail, MaxLength } from 'class-validator';
 
-export class PasswordLoginDto {
+export class ForgotPasswordDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail({}, { message: 'Adresa de email nu este valida.' })
+  @MaxLength(254)
   email: string;
-
-  @IsString()
-  @IsNotEmpty({ message: 'Introdu parola.' })
-  @MaxLength(200)
-  password: string;
 }

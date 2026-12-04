@@ -55,7 +55,7 @@ export default function AdminUsersPage() {
       setUsers((list) => [...(list ?? []), user])
       setEmail('')
       setRole('admin')
-      setSuccess(`${user.email} a fost adaugat si a primit un email cu instructiunile de conectare.`)
+      setSuccess(`${user.email} a fost adaugat si a primit un email pentru a-si seta parola.`)
     } catch (err) {
       fail(err, 'Utilizatorul nu a putut fi adaugat.')
     } finally {
@@ -72,6 +72,20 @@ export default function AdminUsersPage() {
       setUsers((list) => list?.map((u) => (u.id === updated.id ? updated : u)) ?? null)
     } catch (err) {
       fail(err, 'Modificarea nu a putut fi salvata.')
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  const resendInvite = async (user: StaffUser) => {
+    setSavingId(user.id)
+    setError(null)
+    setSuccess(null)
+    try {
+      await api.resendInvite(token, user.id)
+      setSuccess(`Invitatia a fost retrimisa la ${user.email}.`)
+    } catch (err) {
+      fail(err, 'Invitatia nu a putut fi trimisa.')
     } finally {
       setSavingId(null)
     }
@@ -183,9 +197,13 @@ export default function AdminUsersPage() {
                       </select>
                     </td>
                     <td data-label="Status">
-                      <span className={user.active ? 'status status-active' : 'status status-inactive'}>
-                        {user.active ? 'Activ' : 'Dezactivat'}
-                      </span>
+                      {!user.active ? (
+                        <span className="status status-inactive">Dezactivat</span>
+                      ) : user.hasPassword ? (
+                        <span className="status status-active">Activ</span>
+                      ) : (
+                        <span className="status status-pending">Invitat</span>
+                      )}
                     </td>
                     <td data-label="Adaugat">
                       <div className="student-cell">
@@ -197,6 +215,16 @@ export default function AdminUsersPage() {
                     <td className="row-actions">
                       {!locked && (
                         <>
+                          {!user.hasPassword && !user.isDefault && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              disabled={busy}
+                              onClick={() => void resendInvite(user)}
+                            >
+                              Retrimite invitatia
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"

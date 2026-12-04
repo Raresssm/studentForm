@@ -11,6 +11,7 @@ Built with React, NestJS, TypeORM and PostgreSQL.
 - Signature drawn on screen or uploaded as PNG/JPEG
 - PDF preview and download
 - Admin panel: signed documents with student, course, date and signature
+- Administrators sign in with a password, set through an emailed invitation link, with password recovery by email
 - Super-admin: add and remove administrators
 - Responsive layout
 

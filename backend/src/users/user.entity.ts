@@ -23,11 +23,18 @@ export class User {
   @Column({ default: false })
   builtIn: boolean;
 
-  /** Only the default super-admin has a password; everyone else signs in with an emailed code. */
+  /** bcrypt hash. Null until an invited admin sets a password through the emailed link. */
   @Column({ type: 'varchar', length: 100, nullable: true, select: false })
   passwordHash: string | null;
 
-  /** Wrong passwords in a row (default super-admin only); 5 locks password login. */
+  /** SHA-256 of the one-time link token for setting or resetting the password. */
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false })
+  passwordTokenHash: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true, select: false })
+  passwordTokenExpiresAt: Date | null;
+
+  /** Wrong passwords in a row; 5 locks password login for 15 minutes. */
   @Column({ type: 'int', default: 0, select: false })
   failedLogins: number;
 

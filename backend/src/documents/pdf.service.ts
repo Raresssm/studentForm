@@ -42,7 +42,7 @@ export class PdfService {
       const doc = new PDFDocument({
         size: 'A4',
         margin: 56,
-        info: { Title: `Document student - ${input.fullName}`, Author: 'Declaratii Studenti' },
+        info: { Title: `Document student - ${input.fullName}`, Author: 'studentForm' },
       });
       const chunks: Buffer[] = [];
       doc.on('data', (chunk: Buffer) => chunks.push(chunk));

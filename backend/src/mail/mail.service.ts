@@ -21,7 +21,6 @@ export class MailService {
   private readonly transporter?: Transporter;
   private readonly sender: { name?: string; email: string };
   private readonly from: string;
-  private readonly appUrl: string;
 
   constructor(config: ConfigService) {
     this.brevoKey = config.get<string>('BREVO_API_KEY') || undefined;
@@ -39,7 +38,6 @@ export class MailService {
     const match = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(this.from);
     this.sender = match ? { name: match[1] || undefined, email: match[2] } : { email: this.from };
     if (!this.sender.email) throw new Error('Set MAIL_FROM to the sender address');
-    this.appUrl = config.get<string>('FRONTEND_URL', 'http://localhost:5173');
   }
 
   async sendVerificationCode(to: string, code: string, minutesValid: number) {
@@ -49,7 +47,7 @@ export class MailService {
       text: [
         'Buna ziua,',
         '',
-        `Codul de verificare pentru Declaratii Studenti este: ${code}`,
+        `Codul de verificare pentru studentForm este: ${code}`,
         `Codul este valabil ${minutesValid} minute.`,
         '',
         'Daca nu ati solicitat acest cod, puteti ignora acest mesaj.',
@@ -57,7 +55,7 @@ export class MailService {
       html: `
         <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1c1d21">
           <p style="margin:0 0 16px">Buna ziua,</p>
-          <p style="margin:0 0 16px">Codul de verificare pentru <strong>Declaratii Studenti</strong> este:</p>
+          <p style="margin:0 0 16px">Codul de verificare pentru <strong>studentForm</strong> este:</p>
           <p style="margin:0 0 16px;font-size:32px;font-weight:700;letter-spacing:8px;color:#23336b">${code}</p>
           <p style="margin:0 0 16px;color:#62646c">Codul este valabil ${minutesValid} minute.</p>
           <p style="margin:0;color:#62646c;font-size:13px">Daca nu ati solicitat acest cod, puteti ignora acest mesaj.</p>
@@ -65,24 +63,44 @@ export class MailService {
     });
   }
 
-  async sendStaffInvite(to: string, role: string, invitedBy: string) {
-    const url = this.appUrl;
+  async sendStaffInvite(to: string, role: string, invitedBy: string, link: string) {
     const roleName = role === 'superadmin' ? 'superadministrator' : 'administrator';
     await this.send({
       to,
-      subject: 'Ai primit acces in Declaratii Studenti',
+      subject: 'Ai primit acces in studentForm',
       text: [
         'Buna ziua,',
         '',
-        `${invitedBy} v-a adaugat ca ${roleName} in Declaratii Studenti.`,
-        `Intrati pe ${url}, alegeti "Cont de administrator" si folositi aceasta adresa de email.`,
+        `${invitedBy} v-a adaugat ca ${roleName} in studentForm.`,
+        `Setati-va parola aici (linkul este valabil 24 de ore): ${link}`,
       ].join('\n'),
       html: `
         <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1c1d21">
           <p style="margin:0 0 16px">Buna ziua,</p>
-          <p style="margin:0 0 16px"><strong>${invitedBy}</strong> v-a adaugat ca <strong>${roleName}</strong> in Declaratii Studenti.</p>
-          <p style="margin:0 0 24px">Alegeti „Cont de administrator” si folositi aceasta adresa de email.</p>
-          <p style="margin:0"><a href="${url}" style="display:inline-block;padding:10px 18px;background:#23336b;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Conectare</a></p>
+          <p style="margin:0 0 16px"><strong>${invitedBy}</strong> v-a adaugat ca <strong>${roleName}</strong> in studentForm.</p>
+          <p style="margin:0 0 24px">Setati-va parola pentru a va putea conecta. Linkul este valabil 24 de ore.</p>
+          <p style="margin:0"><a href="${link}" style="display:inline-block;padding:10px 18px;background:#23336b;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Seteaza parola</a></p>
+        </div>`,
+    });
+  }
+
+  async sendPasswordReset(to: string, link: string) {
+    await this.send({
+      to,
+      subject: 'Resetarea parolei studentForm',
+      text: [
+        'Buna ziua,',
+        '',
+        `Resetati-va parola aici (linkul este valabil o ora): ${link}`,
+        '',
+        'Daca nu ati cerut resetarea, puteti ignora acest mesaj.',
+      ].join('\n'),
+      html: `
+        <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1c1d21">
+          <p style="margin:0 0 16px">Buna ziua,</p>
+          <p style="margin:0 0 24px">Ati cerut resetarea parolei. Linkul este valabil o ora.</p>
+          <p style="margin:0"><a href="${link}" style="display:inline-block;padding:10px 18px;background:#23336b;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Reseteaza parola</a></p>
+          <p style="margin:24px 0 0;color:#62646c;font-size:13px">Daca nu ati cerut resetarea, puteti ignora acest mesaj.</p>
         </div>`,
     });
   }

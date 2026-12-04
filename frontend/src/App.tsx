@@ -4,6 +4,7 @@ import { useAuth } from './auth'
 import AdminDocumentsPage from './pages/AdminDocumentsPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import DocumentPage from './pages/DocumentPage'
+import SetPasswordPage from './pages/SetPasswordPage'
 import StudentFormPage from './pages/StudentFormPage'
 
 /**
@@ -38,7 +39,7 @@ export default function App() {
                 <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
               </svg>
             </span>
-            <span className="brand-name">Declaratii Studenti</span>
+            <span className="brand-name">studentForm</span>
           </NavLink>
           <nav className="nav">
             {isStaff && (
@@ -65,6 +66,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<StudentFormPage />} />
           <Route path="/documents/:id" element={<DocumentPage />} />
+          <Route path="/parola" element={<SetPasswordPage />} />
           <Route
             path="/admin"
             element={

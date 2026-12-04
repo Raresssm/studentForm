@@ -26,9 +26,8 @@ const STUDENT_SESSION_HOURS = 1;
 const STAFF_SESSION_HOURS = 8;
 
 /**
- * Sign-in for everyone. Students (@student.unitbv.ro) and staff (@unitbv.ro accounts added by a
- * super-admin) get an emailed 6-digit code. Only the default super-admin uses a password, and
- * only until a real super-admin takes over.
+ * Sign-in. Students (@student.unitbv.ro) get an emailed 6-digit code. Staff sign in with email and
+ * password; they set it through the link in their invitation and can reset it by email.
  */
 @Injectable()
 export class AuthService {
@@ -48,15 +47,11 @@ export class AuthService {
   }
 
   /** What the sign-in page needs to know. Public: it reveals nothing that isn't on screen anyway. */
-  async publicConfig() {
-    return {
-      studentDomain: this.studentDomain,
-      defaultAdminEmail: this.users.defaultEmail,
-      passwordLogin: await this.users.passwordLoginEnabled(),
-    };
+  publicConfig() {
+    return { studentDomain: this.studentDomain };
   }
 
-  /** Emails a 6-digit code to a student address or an active staff account. */
+  /** Emails a 6-digit sign-in code to a student address. */
   async requestCode(email: string) {
     await this.assertCanRequestCode(email);
 
@@ -128,27 +123,43 @@ export class AuthService {
       );
     }
     await this.codes.update(latest.id, { verifiedAt: new Date() });
-
-    // The role is decided now, not when the code was sent, in case access changed meanwhile.
-    const staff = await this.users.findActiveByEmail(email);
-    if (staff && !this.users.isDefault(email)) return this.staffSession(staff);
-    if (this.isStudentEmail(email)) return this.studentSession(email);
-    throw new BadRequestException('Adresa nu mai are acces.');
+    if (!this.isStudentEmail(email)) throw new BadRequestException(`Foloseste adresa ta @${this.studentDomain}.`);
+    return this.studentSession(email);
   }
 
-  /** Password sign-in, which only the default super-admin has. */
-  async passwordLogin(email: string, password: string) {
-    if (!this.users.isDefault(email) || !(await this.users.passwordLoginEnabled())) {
-      throw new BadRequestException('Autentificarea cu parola nu este disponibila pentru aceasta adresa.');
-    }
-    const { user, lockedMinutes } = await this.users.verifyDefaultPassword(email, password);
+  /** Staff sign-in with email and password. */
+  async staffLogin(email: string, password: string) {
+    const { user, lockedMinutes } = await this.users.verifyPassword(email, password);
     if (lockedMinutes) {
       throw new HttpException(
         `Prea multe incercari gresite. Incearca din nou peste ${lockedMinutes} minute.`,
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
-    if (!user) throw new UnauthorizedException('Parola este gresita.');
+    if (!user) throw new UnauthorizedException('Email sau parola gresita.');
+    return this.staffSession(user);
+  }
+
+  /** Emails a password-reset link. Always answers the same, so it can't reveal which addresses exist. */
+  async forgotPassword(email: string) {
+    try {
+      await this.users.requestPasswordReset(email);
+    } catch (error) {
+      this.logger.error(`Could not send password reset email: ${String(error)}`);
+    }
+    return { ok: true };
+  }
+
+  /** Which account a password link is for, so the page can show it. */
+  async checkPasswordToken(token: string) {
+    const user = await this.users.findByPasswordToken(token);
+    if (!user) throw new BadRequestException('Linkul nu mai este valabil. Cere unul nou.');
+    return { email: user.email };
+  }
+
+  /** Sets the password from an invitation or reset link, and signs the person in. */
+  async setPassword(token: string, password: string) {
+    const user = await this.users.setPasswordWithToken(token, password);
     return this.staffSession(user);
   }
 
@@ -166,14 +177,13 @@ export class AuthService {
     return { ...claims, token, expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000) };
   }
 
-  /** Students sign in with their university address; staff with whatever address they were added with. */
+  /** Codes are for students only; staff accounts sign in with their password. */
   private async assertCanRequestCode(email: string) {
-    if (this.users.isDefault(email)) {
-      throw new BadRequestException('Contul implicit se conecteaza cu parola.');
-    }
     if (this.isStudentEmail(email)) return;
-    if (await this.users.findActiveByEmail(email)) return;
-    throw new BadRequestException('Aceasta adresa nu are cont.');
+    if (this.users.isDefault(email) || (await this.users.findActiveByEmail(email))) {
+      throw new BadRequestException('Conturile de administrator se conecteaza cu parola.');
+    }
+    throw new BadRequestException(`Foloseste adresa ta @${this.studentDomain}.`);
   }
 
   private isStudentEmail(email: string) {
