@@ -6,6 +6,8 @@ interface Props {
   onSignedIn: (session: Session) => void
   /** A message to show above the form, e.g. when a session expired. */
   notice?: string | null
+  /** Staff sign-in (email + password, with recovery) instead of the student code sign-in. */
+  staff?: boolean
 }
 
 type View = 'student' | 'code' | 'staff' | 'forgot'
@@ -13,14 +15,14 @@ type View = 'student' | 'code' | 'staff' | 'forgot'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * Sign-in. Students type the part before @student.unitbv.ro and get a 6-digit code by email.
- * "Cont de administrator" switches to email + password for staff, with password recovery.
+ * Students type the part before @student.unitbv.ro and get a 6-digit code by email.
+ * Staff sign in with email and password, on /admin only.
  */
-export default function SignIn({ onSignedIn, notice }: Props) {
+export default function SignIn({ onSignedIn, notice, staff = false }: Props) {
   const config = useAppConfig()
   const studentDomain = config?.studentDomain ?? 'student.unitbv.ro'
 
-  const [view, setView] = useState<View>('student')
+  const [view, setView] = useState<View>(staff ? 'staff' : 'student')
   const [input, setInput] = useState('')
   const [password, setPassword] = useState('')
   const [email, setEmail] = useState('')
@@ -115,7 +117,7 @@ export default function SignIn({ onSignedIn, notice }: Props) {
   const titles: Record<View, string> = {
     student: 'Conectare',
     code: 'Conectare',
-    staff: 'Conectare administrator',
+    staff: 'Administrare',
     forgot: 'Resetare parola',
   }
 
@@ -155,9 +157,6 @@ export default function SignIn({ onSignedIn, notice }: Props) {
           {errorBox}
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             {busy ? 'Se trimite codul…' : 'Trimite codul'}
-          </button>
-          <button type="button" className="link-button signin-switch" onClick={() => go('staff')}>
-            Cont de administrator
           </button>
         </form>
       )}
@@ -231,14 +230,9 @@ export default function SignIn({ onSignedIn, notice }: Props) {
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             {busy ? 'Se conecteaza…' : 'Conectare'}
           </button>
-          <div className="verification-links">
-            <button type="button" className="link-button" onClick={() => go('forgot', true)}>
-              Ai uitat parola?
-            </button>
-            <button type="button" className="link-button" onClick={() => go('student')}>
-              Sunt student
-            </button>
-          </div>
+          <button type="button" className="link-button signin-switch" onClick={() => go('forgot', true)}>
+            Ai uitat parola?
+          </button>
         </form>
       )}
 

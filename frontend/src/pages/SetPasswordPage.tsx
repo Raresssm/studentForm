@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 
@@ -52,7 +52,9 @@ export default function SetPasswordPage() {
     return (
       <div className="narrow empty-state card">
         <h1>{linkError}</h1>
-        <p>Din pagina de conectare poti cere un link nou cu „Ai uitat parola?”.</p>
+        <p>
+          Poti cere un link nou din <Link to="/admin">pagina de conectare</Link>, cu „Ai uitat parola?”.
+        </p>
       </div>
     )
   }

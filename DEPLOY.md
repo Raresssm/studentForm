@@ -84,7 +84,7 @@ Total time: about 30 minutes.
 
 Open your Vercel address:
 
-1. **Admin:** click *Cont de administrator*, type `admin@admin.ro`, password `admin`. You should land on *Documente*.
+1. **Admin:** open `/admin` on your site, type `admin@admin.ro`, password `admin`. You should land on *Documente*.
 2. **Student:** sign out, type your student email before `@student.unitbv.ro`, click *Trimite codul*. The code should arrive within a minute (check Spam the first time and mark it *Not spam*). Fill in the form, sign, download the PDF.
 3. **Admin again:** the signed document appears in *Documente*.
 

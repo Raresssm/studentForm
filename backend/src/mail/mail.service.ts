@@ -65,6 +65,7 @@ export class MailService {
 
   async sendStaffInvite(to: string, role: string, invitedBy: string, link: string) {
     const roleName = role === 'superadmin' ? 'superadministrator' : 'administrator';
+    const loginUrl = `${new URL(link).origin}/admin`;
     await this.send({
       to,
       subject: 'Ai primit acces in studentForm',
@@ -73,6 +74,8 @@ export class MailService {
         '',
         `${invitedBy} v-a adaugat ca ${roleName} in studentForm.`,
         `Setati-va parola aici (linkul este valabil 24 de ore): ${link}`,
+        '',
+        `Pagina de conectare: ${loginUrl}`,
       ].join('\n'),
       html: `
         <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1c1d21">
@@ -80,6 +83,7 @@ export class MailService {
           <p style="margin:0 0 16px"><strong>${invitedBy}</strong> v-a adaugat ca <strong>${roleName}</strong> in studentForm.</p>
           <p style="margin:0 0 24px">Setati-va parola pentru a va putea conecta. Linkul este valabil 24 de ore.</p>
           <p style="margin:0"><a href="${link}" style="display:inline-block;padding:10px 18px;background:#23336b;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Seteaza parola</a></p>
+          <p style="margin:24px 0 0;color:#5b5f6b;font-size:14px">Pagina de conectare: <a href="${loginUrl}" style="color:#23336b">${loginUrl}</a></p>
         </div>`,
     });
   }

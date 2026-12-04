@@ -1,19 +1,23 @@
 import type { ReactNode } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth'
+import SignIn from './components/SignIn'
 import AdminDocumentsPage from './pages/AdminDocumentsPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import DocumentPage from './pages/DocumentPage'
 import SetPasswordPage from './pages/SetPasswordPage'
 import StudentFormPage from './pages/StudentFormPage'
 
-/**
- * Shows the page only to staff (and, with superadminOnly, only to super-admins); everyone else
- * goes to the home page, where the one sign-in form is. The API checks roles itself.
- */
+/** Staff pages; anyone else gets the staff sign-in in their place. The API checks roles itself. */
 function StaffRoute({ children, superadminOnly = false }: { children: ReactNode; superadminOnly?: boolean }) {
-  const { session, isStaff } = useAuth()
-  if (!isStaff) return <Navigate to="/" replace />
+  const { session, isStaff, signIn } = useAuth()
+  if (!isStaff) {
+    return (
+      <div className="narrow">
+        <SignIn staff onSignedIn={signIn} />
+      </div>
+    )
+  }
   if (superadminOnly && session?.role !== 'superadmin') return <Navigate to="/admin" replace />
   return children
 }
@@ -22,10 +26,9 @@ export default function App() {
   const { session, isStaff, logout } = useAuth()
   const navigate = useNavigate()
 
-  // Signing out always ends on the home page, wherever it was clicked.
   const signOut = () => {
     logout()
-    navigate('/', { replace: true })
+    navigate(isStaff ? '/admin' : '/', { replace: true })
   }
 
   return (

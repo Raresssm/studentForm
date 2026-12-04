@@ -47,8 +47,6 @@ export default function StudentFormPage() {
   const onSignedIn = (result: Session) => {
     signIn(result)
     setNotice(null)
-    // One sign-in for everyone: staff go straight to the signed documents.
-    if (result.role !== 'student') return navigate('/admin')
     setValues((v) => (v.fullName ? v : { ...v, fullName: nameFromEmail(result.email) }))
   }
 

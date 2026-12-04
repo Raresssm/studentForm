@@ -35,7 +35,7 @@ npm run dev
 
 Open http://localhost:5173.
 
-Admin: choose "Cont de administrator", then `admin@admin.ro` with password `admin`.
+Admin: open http://localhost:5173/admin and sign in with `admin@admin.ro` / `admin`.
 
 ## Structure
 
